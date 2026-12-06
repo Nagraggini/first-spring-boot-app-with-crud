@@ -15,14 +15,17 @@ public class FoodItems {
     private String name;
     private double price;
 
-    // Konstruktor. JPA-nak szüksége van rá, hogy létre tudja hozni a tételeket. 
+    public FoodItems() {
+    }
+
+    // Konstruktor. JPA-nak szüksége van rá, hogy létre tudja hozni a tételeket.
     public FoodItems(int id, String name, double price) {
         this.id = id;
         this.name = name;
         this.price = price;
     }
 
-    //Jobb klikk itt és Source Actions -> Generate Getters and Setters
+    // Jobb klikk itt és Source Actions -> Generate Getters and Setters
 
     public int getId() {
         return id;

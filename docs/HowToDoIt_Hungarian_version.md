@@ -210,6 +210,23 @@ A repository beszél az adatbázissal, ahelyett, hogy sql lekérdezéseket kelle
 
 Hozzunk létre egy repository package-t, benne lesz egy interface, melynek a neve: FoodItemRepository
 
+Jpa Repository ezeket a metódusokat tartalmazza, ezért ezeket nem kell megírnunk:
+- Save
+- FindAll
+- FindByID
+- Delete
+
+# Controller második rész
+
+FoodItemController osztályt hozzuk létre.
+
+Ez a rest controller az amelyik megmondja a SpringBoot-nak, hogy az osztály fogja kezelni a HTTP kéréseket  és vissza adja a JSON válaszokat.
+
+A @RequestMapping("/api/foods") azt mondja meg a Springnek, hogy az ebben az osztályban lévő műveletek mind a /api/foods alapútvonalhoz tartoznak (például http://localhost:8080/api/foods)
+
+Mire jó? 
+
+Szétválasztja a felületeket és a logikát. A frontend (pl. React, Angular, mobilapp) nem fér hozzá közvetlenül az adatbázishoz, hanem HTTP-kéréseket küld ezekre a végpontokra (pl. „add vissza az összes ételt” vagy „ments el egy új ételt”), a Controller pedig fogadja, továbbítja a Repositorynak, és visszaadja a választ (általában JSON formátumban).
 
 
 
