@@ -5,9 +5,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class HelloController {
-    
+
     @GetMapping("/")
-    public String hello(){
+    /**
+     * Ha valaki meglátogatja az app gyökér url-t, akkor az app ezt a metódust fogja
+     * lefuttatni.
+     * 
+     * @return
+     */
+    public String hello() {
         return "Hello World";
     }
 }
