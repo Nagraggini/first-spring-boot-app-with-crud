@@ -54,7 +54,8 @@ A válasz (response):
 
 A firstApp mappán belül létrehozunk egy controller mappát benne egy HelloController osztállyal.
 
-HelloController.java
+## HelloController
+
 ```java
 package com.codewith.firstApp.controllers;
 
@@ -82,12 +83,37 @@ Utána böngészőben nyisd meg ezt: `http://localhost:8080/`
 
 Ezt fogod látni: Hello World
 
+## OrderController osztály
 
+```java
+package com.codewith.firstApp.controllers;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class OrderController {
+
+    @GetMapping("/order")
+    // Az item az urlből fog jönni.
+    public String order(@RequestParam String item) {
+        return "Your Order for " + item + " has been received";
+    }
+}
+```
+
+Ha ezt írod bele az url-be: http://localhost:8080/order?item=burger
+
+Akkor ez fog megjelenni az oldalon:
+Your order for burger has been received!
+
+Ez az alapja, annak hogy elkezdjünk építeni egy interaktív és dinamikus API-kat Springben.
 
 # Alkalmazás elindítása
 
 Terminába:
-`./mvnw clean spring-boot:run`
+`mvn clean spring-boot:run`
 
 
 

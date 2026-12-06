@@ -6,9 +6,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class OrderController {
-    
+
     @GetMapping("/order")
-    public String order(@RequestParam String item){
-        return "Your Order for " +item+ "has been received";
+    // Az item az urlből fog jönni.
+    public String order(@RequestParam String item) {
+        return "Your order for " + item + " has been received!";
     }
 }
