@@ -195,12 +195,18 @@ Food Delivery App
 
 Az entity package-be hozd létre a FoodItems osztályt. Ez lesza  tervrajza a StingBoot-nak, hogy hogyan hozza létre a táblákat a MySQL-ben. 
 
-A pom.xml-be rakd be a jpa függőséget a dependencies részen belül:
+A pom.xml-be rakd be a jpa és a mysql függőséget a dependencies részen belül:
 ```xml
 <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
 </dependency>
+
+ <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
 ```
 
 # Repository
@@ -228,6 +234,17 @@ Mire jó?
 
 Szétválasztja a felületeket és a logikát. A frontend (pl. React, Angular, mobilapp) nem fér hozzá közvetlenül az adatbázishoz, hanem HTTP-kéréseket küld ezekre a végpontokra (pl. „add vissza az összes ételt” vagy „ments el egy új ételt”), a Controller pedig fogadja, továbbítja a Repositorynak, és visszaadja a választ (általában JSON formátumban).
 
+# Tesztelés Postmannel
 
+FirstAppApplication osztályt nyisd meg és Run.
 
+Itt láthatod az appot: 
+http://localhost:8080/
+
+Itt éred el az adatbázist:
+http://localhost/phpmyadmin
+
+A FoodItemController osztályban lévő crud (Create,Read, Update, Delete) műveleteket teszteljük le.
+
+A Postman mappába mentettem le a http kéréseket, a phpmyadmin-ban látszódnak a módosítások. 
 
