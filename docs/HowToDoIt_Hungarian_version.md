@@ -248,3 +248,25 @@ A FoodItemController osztályban lévő crud (Create,Read, Update, Delete) műve
 
 A Postman mappába mentettem le a http kéréseket, a phpmyadmin-ban látszódnak a módosítások. 
 
+[Spring Boot Project Structure for Real-World Applications (Best Practices)](https://www.youtube.com/watch?v=-tjlDhjCrMo&list=PLe4o91HFEtAL0eV8S0iTdXwbFcjK1-8QA&index=3)
+
+SpringBoot alapok:
+
+1. Controller
+2. Services
+3. Repository
+4. Entity
+
+Egy igazi backned rendszerben, nem csak egy funkció van, hanem rengeteg. Pl.: users, orders, payment, subscription, admin stb.
+
+A tutorial projekt bemutatja a funkciókat több csomagban szétszórva. Az üzleti appokban, nem controller, services, repository-k szerint vannak csoportosítva a csomagok, hanem funkciók szerint (order, product, subscription, user).
+
+A user-en belül lehet API, vagy controller, application, domain, business logic.
+
+Például:
+
+![alt text](structure.png)
+
+Így könnyebb megérteni és skálázni.
+
+A programozásban a scale (skálázás / skálázhatóság) azt a képességet jelenti, hogy egy rendszer vagy szoftver a növekvő terheléshez (több felhasználó, adat vagy kérés) alkalmazkodni tud anélkül, hogy lelassulna vagy összeomlana
