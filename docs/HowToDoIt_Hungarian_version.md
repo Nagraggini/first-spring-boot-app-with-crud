@@ -270,3 +270,185 @@ Például:
 Így könnyebb megérteni és skálázni.
 
 A programozásban a scale (skálázás / skálázhatóság) azt a képességet jelenti, hogy egy rendszer vagy szoftver a növekvő terheléshez (több felhasználó, adat vagy kérés) alkalmazkodni tud anélkül, hogy lelassulna vagy összeomlana
+
+# Validáció és hibakezelés
+
+[Spring Boot REST API Part 3: Validation & Error Handling](https://www.youtube.com/watch?v=UXaeTEql214)
+
+Ha egy ételt megpróbálunk felvenni név nélkül és negatív árral, akkor a válasz 200 OK lesz.
+Le is mentődik helytelenül az adatbázisba.
+
+Ha küldünk egy kérést ide: localhost:8081/api/foods/999
+Akkor azt kapjuk vissza, hogy létezik, 200 OK, és üres lesz a body.
+
+pom.xml-t egészítsd ki ezzel:
+```xml
+    <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+```
+Ez egy validáló eszköz.
+
+A FoodItems osztályt módosítsd:
+```java
+    @NotBlank
+    private String name;
+    @Positive
+    private double price;
+```
+
+A FoodItemController egyik metódusát módosítsd:
+
+```java
+ /**
+     * Itt lehet menteni az új ételt. (Create)
+     * 
+     * @param foodItem
+     * @return
+     */
+    @PostMapping
+    public FoodItems createdFoodItem(@Valid FoodItems foodItem) {
+        return foodItemRepository.save(foodItem);
+    }
+```
+
+Mostantól nem engedjük, hogy üres name mező értékkel el lehessen küldeni a kérést, valamint a price értéke csak pozitív lehet.
+
+## Hibaüzenetek
+
+A FoodItemController egyik metódusát módosítsd:
+
+```java
+ /**
+     * Itt lehet menteni az új ételt. (Create)
+     * 
+     * @param foodItem
+     * @return
+     */
+    @PostMapping
+    public FoodItems createdFoodItem(@Valid @RequestBody FoodItems foodItem) {
+        return foodItemRepository.save(foodItem);
+    }
+```
+
+```java
+  @PutMapping("/{id}")
+    public FoodItems updateFoodItem(@PathVariable int id, @Valid @RequestBody FoodItems footItemDetails) {
+        FoodItems foodItem = foodItemRepository.findById((int) id).orElse(null);
+
+        if (foodItem != null) {
+            foodItem.setName(footItemDetails.getName());
+            foodItem.setPrice(footItemDetails.getPrice());
+            return foodItemRepository.save(foodItem);
+        }
+        return null;
+    }
+```
+
+Ha egy ételt megpróbálunk felvenni név nélkül és negatív árral, akkor a válasz 400 Bad Request lesz, most készítünk erre egy értelmezhető hibaüzenetet.
+
+## 404 Not Found beállítása
+
+Új package neve: exception
+Új osztály: FoodNotFoundException
+
+```java
+package com.codewith.firstApp.exception;
+
+public class FoodNotFoundException extends RuntimeException {
+    public FoodNotFoundException(String message) {
+        super(message);
+    }
+}
+```
+Kapunk egy üzenetet és azt tovább adjuk.
+
+## Hibaüzenetek beállítása
+
+A FoodItemController metódusát módosítsd erre:
+```java
+ @GetMapping("/{id}")
+    public FoodItems getFoodItemById(@PathVariable int id) {
+        return foodItemRepository.findById((int) id).orElseThrow(() -> new FoodNotFoundException("Food not found with id "+id));
+    }
+```
+
+```java
+ public FoodItems updateFoodItem(@PathVariable int id, @Valid @RequestBody FoodItems footItemDetails) {
+        FoodItems foodItem = foodItemRepository.findById((int) id)
+                .orElseThrow(() -> new FoodNotFoundException("Food not found with id " + id));
+
+        if (foodItem != null) {
+            foodItem.setName(footItemDetails.getName());
+            foodItem.setPrice(footItemDetails.getPrice());
+            return foodItemRepository.save(foodItem);
+        }
+        return null;
+    }
+```
+```java
+@DeleteMapping("/{id}")
+public void deleteFoodItem(@PathVariable int id) {
+
+    if (!foodItemRepository.existsById(id)) {
+        throw new FoodNotFoundException("Food not found with id " + id);
+    }
+
+    foodItemRepository.deleteById(id);
+}
+```
+
+Ha küldünk egy kérést ide: localhost:8081/api/foods/999
+Akkor azt kapjuk vissza, hogy létezik, 500 Internal Server Error, és üres lesz a body.
+
+### Nagy hibakezelő osztály
+
+Az exception package-ben hozzunk létre egy új fájlt, GlobalExceptionHandler lesz a neve.
+
+```java
+package com.codewith.firstApp.exception;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.hibernate.tool.schema.internal.ExceptionHandlerCollectingImpl;
+import org.springframework.http.HttpStatus;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(FoodNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, Object> notFound(FoodNotFoundException ex) {
+        return Map.of("status", 404, "message", ex.getMessage());
+
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, Object> badData(MethodArgumentNotValidException ex) {
+        Map<String, String> errors = new HashMap<>();
+        for (FieldError e : ex.getBindingResult().getFieldErrors()) {
+            errors.put(e.getField(), e.getDefaultMessage());
+        }
+        return Map.of("status", 400, "message", "Validation failed", "errors", errors);
+    }
+
+}
+```
+
+Módosítsuk a FoodItems osztályt, így:
+```java
+ @NotBlank(message="Name is required")
+    private String name;
+    @Positive(message="Price must be greater than zero")
+    private double price;
+```
+
+
+

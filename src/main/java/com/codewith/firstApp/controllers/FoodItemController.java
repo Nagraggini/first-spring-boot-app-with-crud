@@ -7,11 +7,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.codewith.firstApp.entity.FoodItems;
+import com.codewith.firstApp.exception.FoodNotFoundException;
 import com.codewith.firstApp.repository.FoodItemRepository;
+
+import jakarta.validation.Valid;
 
 /*
 A @RequestMapping("/api/foods") azt mondja meg a Springnek, hogy az ebben az osztályban lévő műveletek mind a /api/foods alapútvonalhoz tartoznak (például http://localhost:8080/api/foods). */
@@ -49,7 +53,7 @@ public class FoodItemController {
      * @return
      */
     @PostMapping
-    public FoodItems createdFoodItem(FoodItems foodItem) {
+    public FoodItems createdFoodItem(@Valid @RequestBody FoodItems foodItem) {
         return foodItemRepository.save(foodItem);
     }
 
@@ -62,7 +66,8 @@ public class FoodItemController {
 
     @GetMapping("/{id}")
     public FoodItems getFoodItemById(@PathVariable int id) {
-        return foodItemRepository.findById((int) id).orElse(null);
+        return foodItemRepository.findById((int) id)
+                .orElseThrow(() -> new FoodNotFoundException("Food not found with id " + id));
     }
 
     /**
@@ -74,8 +79,9 @@ public class FoodItemController {
      */
 
     @PutMapping("/{id}")
-    public FoodItems updateFoodItem(@PathVariable int id, FoodItems footItemDetails) {
-        FoodItems foodItem = foodItemRepository.findById((int) id).orElse(null);
+    public FoodItems updateFoodItem(@PathVariable int id, @Valid @RequestBody FoodItems footItemDetails) {
+        FoodItems foodItem = foodItemRepository.findById((int) id)
+                .orElseThrow(() -> new FoodNotFoundException("Food not found with id " + id));
 
         if (foodItem != null) {
             foodItem.setName(footItemDetails.getName());
@@ -87,6 +93,11 @@ public class FoodItemController {
 
     @DeleteMapping("/{id}")
     public void deleteFoodItem(@PathVariable int id) {
+
+        if (!foodItemRepository.existsById(id)) {
+            throw new FoodNotFoundException("Food not found with id " + id);
+        }
+
         foodItemRepository.deleteById(id);
     }
 }
